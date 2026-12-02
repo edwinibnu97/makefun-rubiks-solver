@@ -1,11 +1,12 @@
 // Rubik's cube solver entry: Kociemba two-phase (kit baseline, MIT) run under
-// all 48 cube symmetries (24 rotations + 24 mirrors), keeping the shortest
-// solution. Deterministic: node budgets only, never the clock.
+// the 12 view/mirror symmetries and under the inverse cube (its solution,
+// inverted, solves this cube), keeping the shortest. Deterministic: node
+// budgets only, never the clock.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Cube, moveName } from './cube.mjs';
 import { initTables, solve } from './twophase_final.mjs';
-import { TRANSFORMS, transformCube, mapMovesBack } from './sym.mjs';
+import { TRANSFORMS, transformCube, mapMovesBack, inverseCube, invMoves } from './sym.mjs';
 
 const I = process.env.MAKEFUN_INPUT_DIR ?? '/input';
 const O = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
@@ -57,6 +58,18 @@ for (const id of readdirSync(I).sort()) {
     if (!c2) continue;
     const { moves } = solve(c2, { maxLength: 22, nodes: BB });
     if (moves) consider(mapMovesBack(moves, t));
+  }
+  // Stage C: the inverse cube, 12 view/mirror symmetries, small budget.
+  // A solution S of the inverse, inverted, solves this cube with the same length.
+  {
+    const ci = inverseCube(cube);
+    for (const ti of VARIANTS) {
+      const t = TRANSFORMS[ti];
+      const c2 = transformCube(ci, t);
+      if (!c2) continue;
+      const { moves } = solve(c2, { maxLength: 22, nodes: BA });
+      if (moves) consider(invMoves(mapMovesBack(moves, t)));
+    }
   }
   // Verify the best solution solves the cube; fall back if it does not.
   let out = best ?? [];

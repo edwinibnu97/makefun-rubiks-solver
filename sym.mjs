@@ -98,3 +98,20 @@ export function mapMovesBack(moves, t) {
   }
   return out;
 }
+
+/** The inverse cube: the state whose solution, inverted, solves the original. */
+export function inverseCube(c) {
+  const inv = new Cube();
+  for (let i = 0; i < 8; i++) { inv.cp[c.cp[i]] = i; inv.co[c.cp[i]] = (3 - c.co[i]) % 3; }
+  for (let i = 0; i < 12; i++) { inv.ep[c.ep[i]] = i; inv.eo[c.ep[i]] = c.eo[i]; }
+  return inv;
+}
+
+/** Invert a move list: reverse order, invert each move's power. */
+export function invMoves(ms) {
+  return ms.slice().reverse().map((m) => {
+    const f = (m / 3) | 0;
+    const p = m % 3;
+    return f * 3 + (p === 0 ? 2 : p === 2 ? 0 : 1);
+  });
+}
